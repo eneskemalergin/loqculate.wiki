@@ -21,13 +21,13 @@ Look at `--plot y` before lowering `cv_thresh`.
 
 ## `--cv_thresh` or `--bootreps` seemed to do nothing
 
-[CLI reference](CLI-Reference): several flags are parsed always and forwarded only to some models. OriginalWLS and OriginalCV compute LOQ during `fit()` from constructor defaults.
+Each model uses only some flags ([CLI reference](CLI-Reference), Shared flags). A flag the chosen model does not use prints `WARNING: --<flag> does not apply to <model>`. Check stderr.
 
 ## Peptide count looks low
 
-Unmapped filenames are dropped. Join rules: [Input formats](Input-Formats).
+Runs without a map entry are left out, and stderr lists them (`runs in the data have no entry in the concentration map`). Check the case and the extension of the names in the map. A multiplier file also leaves out peptides it does not list, and says how many. Join rules: [Input formats](Input-Formats).
 
-## `WARNING: Use DIA-NN diann_report.tsv instead of pr_matrix`
+## `WARNING: Use DIA-NN diann_report.tsv instead of pr_matrix!`
 
 Header had `Stripped.Sequence` without `Precursor.Quantity`. Detection chose `diann_matrix`.
 
@@ -45,4 +45,8 @@ Header substrings, not extensions. Skyline needs `Total Area Fragment`, `Peptide
 
 ## `ERROR processing ...` on one peptide
 
-Logged to stderr. Row written with infinite LOD/LOQ. The run continues.
+Logged to stderr. The row is written with `nan` for each value that was not computed, so it cannot be mistaken for an undetermined (infinite) LOD or LOQ. The run continues and exits 0 as long as one peptide has a result.
+
+## `ERROR: a worker failed on ...` and exit status 1
+
+A worker process died, for example when the machine ran out of memory, and its peptides are written as `nan`. `figuresofmerit.csv` still has every peptide. Rerun with a lower `--n_threads`. Exit statuses: [CLI reference](CLI-Reference).
